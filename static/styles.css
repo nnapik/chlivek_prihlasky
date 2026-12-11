@@ -153,6 +153,43 @@ h1 {
     background-color: #ede6d6;
 }
 
+/* Logout Action */
+.logout-form {
+    margin-top: 24px;
+}
+
+.logout-button {
+    padding: 10px 20px;
+    border: 1px solid #c8a84b;
+    border-radius: 5px;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.logout-button:focus-visible {
+    outline: 2px solid #c8a84b;
+    outline-offset: 3px;
+}
+
+.dark .logout-button {
+    background-color: #1f1a0d;
+    color: #c8a84b;
+}
+
+.dark .logout-button:hover {
+    background-color: #332a13;
+}
+
+.light .logout-button {
+    background-color: #ede6d6;
+    color: #7a5c1e;
+}
+
+.light .logout-button:hover {
+    background-color: #e0d4b8;
+}
+
 /* Theme Toggle */
 .theme-switch-wrapper {
     position: fixed;

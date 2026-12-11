@@ -1,4 +1,4 @@
-from flask import Flask, abort, redirect, request, url_for, render_template, session, flash
+from flask import Flask, abort, g, redirect, request, url_for, render_template, session, flash
 from flask_discord import DiscordOAuth2Session, requires_authorization, Unauthorized
 from flask_session import Session
 from datetime import datetime
@@ -7,6 +7,7 @@ from enum import Enum
 from dotenv import load_dotenv
 import json
 import os
+import secrets
 import markdown
 import requests
 
@@ -54,6 +55,7 @@ def check_auth() -> Auth:
         posthog.capture('check_auth', distinct_id='0', properties={'Auth':'No'})
         return Auth.No
     user = discord.fetch_user()
+    g.auth_user = user
     collection = get_mongo_collection("GA")
     query={}
     query['user_id'] = user.id
@@ -68,7 +70,13 @@ def check_auth() -> Auth:
 
 @app.errorhandler(403)
 def access_denied(_):
-    return render_template('403.html', theme=session.get('theme', 'dark')), 403
+    if 'logout_csrf_token' not in session:
+        session['logout_csrf_token'] = secrets.token_urlsafe(32)
+    return render_template(
+        '403.html', theme=session.get('theme', 'dark'),
+        logout_csrf_token=session['logout_csrf_token'],
+        denied_user=getattr(g, 'auth_user', None),
+    ), 403, {'Cache-Control': 'no-store'}
 
 
 @app.errorhandler(Unauthorized)
@@ -79,6 +87,18 @@ def redirect_unauthorized(_):
 @app.route('/login')
 def login():
     return discord.create_session(scope=discord_scope, prompt=False)
+
+
+@app.route('/logout', methods=['POST'])
+def logout():
+    expected = session.get('logout_csrf_token')
+    supplied = request.form.get('csrf_token', '')
+    if not expected or not secrets.compare_digest(expected.encode(), supplied.encode()):
+        abort(400)
+    theme = session.get('theme', 'dark')
+    session.clear()
+    session['theme'] = theme
+    return redirect(url_for('login'))
 
 
 @app.route('/callback')

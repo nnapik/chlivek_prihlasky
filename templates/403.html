@@ -10,8 +10,12 @@
 </header>
 <main class="container error-page">
     <div class="error-card">
-        <p>Tvůj Discord účet nemá oprávnění k prohlížení archivu přihlášek.</p>
+        <p>Tvůj Discord účet{% if denied_user %} <strong>{% if denied_user.username %}{{ denied_user.username }} (ID: {{ denied_user.id }}){% else %}ID: {{ denied_user.id }}{% endif %}</strong>{% endif %} nemá oprávnění k prohlížení archivu přihlášek.</p>
         <p>Pokud si myslíš, že jde o chybu, kontaktuj správce.</p>
+        <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+            <button class="logout-button" type="submit">Odhlásit se</button>
+        </form>
     </div>
 </main>
 {% endblock %}
