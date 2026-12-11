@@ -124,6 +124,35 @@ h1 {
     transition: background-color 0.2s, box-shadow 0.2s;
 }
 
+/* Access Denied Page */
+.error-page {
+    padding-top: 32px;
+    text-align: center;
+}
+
+.error-card {
+    padding: 20px 24px;
+    border-left: 4px solid #c8a84b;
+    border-radius: 5px;
+    line-height: 1.6;
+}
+
+.error-card p:first-child {
+    margin-top: 0;
+}
+
+.error-card p:last-child {
+    margin-bottom: 0;
+}
+
+.dark .error-card {
+    background-color: #1a1a1a;
+}
+
+.light .error-card {
+    background-color: #ede6d6;
+}
+
 /* Theme Toggle */
 .theme-switch-wrapper {
     position: fixed;

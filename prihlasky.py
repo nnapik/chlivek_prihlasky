@@ -1,4 +1,4 @@
-from flask import Flask, redirect, request, url_for, render_template, session, flash
+from flask import Flask, abort, redirect, request, url_for, render_template, session, flash
 from flask_discord import DiscordOAuth2Session, requires_authorization, Unauthorized
 from flask_session import Session
 from datetime import datetime
@@ -50,7 +50,7 @@ class Auth(Enum):
 
 
 def check_auth() -> Auth:
-    if not discord.authorized or 'oauth_token' not in session:
+    if not discord.authorized:
         posthog.capture('check_auth', distinct_id='0', properties={'Auth':'No'})
         return Auth.No
     user = discord.fetch_user()
@@ -64,6 +64,11 @@ def check_auth() -> Auth:
         return Auth.Approved
     posthog.capture('check_auth', distinct_id=str(user.id),  properties={'Auth':'Denied'})
     return Auth.Denied
+
+
+@app.errorhandler(403)
+def access_denied(_):
+    return render_template('403.html', theme=session.get('theme', 'dark')), 403
 
 
 @app.errorhandler(Unauthorized)
@@ -112,7 +117,7 @@ def display_conversation():
         case Auth.No:
             return redirect(url_for('login'))
         case Auth.Denied:
-            return ("Auth Denied", 403)
+            abort(403)
     user = discord.fetch_user()
     channel_id = request.args.get('channel_id')
     if (channel_id is None):
@@ -148,7 +153,7 @@ def list_channels():
         case Auth.No:
             return redirect(url_for('login'))
         case Auth.Denied:
-            return ("Auth Denied", 403)
+            abort(403)
     # Fetch the distinct channel_ids from MongoDB
     collection = get_mongo_collection(mongo_collection)
     channel_info = collection.aggregate([

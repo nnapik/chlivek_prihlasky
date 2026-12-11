@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}403 — Přístup odepřen{% endblock %}
+
+{% block content %}
+<header class="guild-header">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Guild logo" class="guild-logo">
+    <p class="guild-name-text">Ceske Chlevy a Marnice</p>
+    <h1>403 — Přístup odepřen</h1>
+</header>
+<main class="container error-page">
+    <div class="error-card">
+        <p>Tvůj Discord účet nemá oprávnění k prohlížení archivu přihlášek.</p>
+        <p>Pokud si myslíš, že jde o chybu, kontaktuj správce.</p>
+    </div>
+</main>
+{% endblock %}
