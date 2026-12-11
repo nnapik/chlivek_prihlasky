@@ -49,15 +49,15 @@ class Auth(Enum):
     Denied=2
 
 
-def check_auth():
+def check_auth() -> Auth:
     if not discord.authorized or 'oauth_token' not in session:
         posthog.capture('check_auth', distinct_id='0', properties={'Auth':'No'})
-        return redirect(url_for("login"))
+        return Auth.No
     user = discord.fetch_user()
     collection = get_mongo_collection("GA")
     query={}
     query['user_id'] = user.id
-    allowed_user = list(collection.find(query))
+    allowed_user = collection.find_one(query)
 
     if allowed_user is not None:
         posthog.capture('check_auth', distinct_id=str(user.id), properties={'Auth':'Approved'})
